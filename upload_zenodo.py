@@ -6,6 +6,9 @@ Usage:
     python upload_zenodo.py --set v1.0      # legacy v1.0 model
     METAGENAPP_REFS=/path/to/upload python upload_zenodo.py --set bench-v1.1
                                             # benchmark outputs + mothur/QIIME 2 references
+    METAGENAPP_REFS=/path/to/staging python upload_zenodo.py --set validation
+                                            # independent validation evidence (see
+                                            # scripts/stage_validation_release.sh)
     python upload_zenodo.py --resume DEP_ID # continue an existing draft
 
 Files are read from $METAGENAPP_REFS (default: /data/databases/metagenapp_refs).
@@ -141,6 +144,76 @@ SETS = {
                 {"identifier": SOFTWARE_DOI_V11, "relation": "isSupplementTo", "scheme": "doi"},
                 {"identifier": "10.5281/zenodo.23326733", "relation": "references", "scheme": "doi"},
                 {"identifier": "10.1093/nar/gks1219", "relation": "isDerivedFrom", "scheme": "doi"},
+            ],
+        },
+    },
+    # validation: evidence archive of the independent mock-community validation
+    # (validation_independent_mocks/, plan §7). Stage with
+    # scripts/stage_validation_release.sh and run with METAGENAPP_REFS pointing there.
+    "validation": {
+        "files": [
+            "README.md",
+            "validation_independent_mocks.tar.gz",
+        ],
+        "metadata": {
+            "title": "MetagenApp independent mock-community validation — pre-specified plan, "
+                     "scripts, logs and outputs (MetagenApp v1.1 and v1.2.3, mothur, QIIME 2)",
+            "upload_type": "dataset",
+            "description": (
+                "Evidence archive of the evaluation of MetagenApp, mothur v.1.48.5 and "
+                "QIIME 2 2024.10.1 on ten ZymoBIOMICS mock-community libraries (16S rRNA "
+                "V3–V4, 341F/805R) that were not used during the development of MetagenApp "
+                "(BioProjects PRJNA1069904, PRJEB88026 and PRJNA781121), reported in the "
+                "MetagenApp benchmark manuscript (ECCB 2026 Research Topic, Frontiers in "
+                "Bioinformatics) as Results §9, Table 8 and Supplementary Tables 1–5."
+                "<p>The analysis plan was committed to the public repository "
+                "(commit e353b80, 11 November 2026, 19:51 UTC) before the reads were "
+                "downloaded and before any pipeline was run. The pre-specified evaluation "
+                "used the released MetagenApp v1.1 "
+                f"(https://doi.org/{SOFTWARE_DOI_V11}); its primer-trimming step discarded "
+                "reads in which the primers were preceded by spacer sequences, and this "
+                "result is reported in full. Two post hoc reanalyses, run after these "
+                "results were known and reported separately, are also included: (A) tag v1.1 "
+                "with only the primer-trimming step replaced, and (B) the released "
+                "MetagenApp v1.2.3 (https://doi.org/10.5281/zenodo.24170815), declared in "
+                "Amendment 1 (commit 14c6a1c) before it was run. They are not an independent "
+                "validation of the corrected implementation.</p>"
+                "<ul>"
+                "<li><b>validation_independent_mocks.tar.gz</b> — the plan, the amendment, "
+                "download, run and evaluation scripts as executed, complete run logs, and "
+                "final outputs (feature tables with taxonomy for each pipeline, metrics per "
+                "set and per library, retention denominators, regression against Table 7, "
+                "and the Salmonella check). Snapshot of "
+                "<code>validation_independent_mocks/</code> at commit {commit}.</li>"
+                "<li><b>README.md</b> — timeline, contents, deviations from the plan and "
+                "what is not included.</li>"
+                "</ul>"
+                "<p>Raw reads are available from ENA/SRA (run accessions in "
+                "<code>scripts/input_map.tsv</code>). Benchmark outputs of the manuscript: "
+                "https://doi.org/10.5281/zenodo.23349702. MetagenApp reference files: "
+                "https://doi.org/10.5281/zenodo.23326733. Repository: "
+                "https://github.com/mijailcampos/metagenapp. "
+                "Some file names and log messages are in Spanish.</p>"
+                "<p>SHA-256 checksums:</p>{checksums}"
+            ),
+            "creators": [{"name": "Campos Compeán, José Mijail", "affiliation": ""}],
+            "keywords": [
+                "16S rRNA", "metabarcoding", "mock community", "validation",
+                "pre-registration", "benchmark", "mothur", "QIIME 2", "ZymoBIOMICS",
+                "microbiome", "bioinformatics",
+            ],
+            "license": "cc-by-4.0",
+            "version": "1.0",
+            # The DOI is reserved when the draft is created, so the manuscript and the
+            # cover letter can cite it before the record is published
+            "prereserve_doi": True,
+            "related_identifiers": [
+                {"identifier": SOFTWARE_DOI_V11, "relation": "isSupplementTo", "scheme": "doi"},
+                {"identifier": "10.5281/zenodo.24170815", "relation": "isSupplementTo", "scheme": "doi"},
+                {"identifier": "10.5281/zenodo.23349702", "relation": "isSupplementTo", "scheme": "doi"},
+                {"identifier": "10.5281/zenodo.23326733", "relation": "references", "scheme": "doi"},
+                {"identifier": "https://github.com/mijailcampos/metagenapp/tree/{commit}/validation_independent_mocks",
+                 "relation": "isIdenticalTo", "scheme": "url"},
             ],
         },
     },
@@ -301,6 +374,15 @@ def main():
         f"<li><code>{name}</code>: <code>{h}</code></li>" for name, h in sums.items()
     ) + "</ul>"
     metadata["description"] = metadata["description"].replace("{checksums}", checksums_html)
+    # Sets that cite a repository snapshot read its full hash from COMMIT.txt
+    # (written by scripts/stage_validation_release.sh)
+    if "{commit}" in json.dumps(metadata):
+        commit_file = REFS_ROOT / "COMMIT.txt"
+        if not commit_file.exists():
+            print(f"ERROR: {commit_file} not found (needed for this set)")
+            sys.exit(1)
+        commit = commit_file.read_text().strip()
+        metadata = json.loads(json.dumps(metadata).replace("{commit}", commit))
 
     print()
     token = getpass.getpass("Zenodo API token: ").strip()
@@ -357,6 +439,10 @@ def main():
     print("\n[3/4] Setting metadata...")
     _request("PUT", f"{ZENODO_API}/deposit/depositions/{dep_id}", token, data={"metadata": metadata})
     print("  Metadata saved.")
+    reserved = (_request("GET", f"{ZENODO_API}/deposit/depositions/{dep_id}", token)
+                .get("metadata", {}).get("prereserve_doi", {}).get("doi"))
+    if reserved:
+        print(f"  Reserved DOI (active once published): {reserved}")
 
     # 4. Done — DO NOT auto-publish, let the user review first
     print("\n[4/4] Upload complete.")
