@@ -43,6 +43,16 @@ validation of the corrected implementation.
   - `salmonella_check/`: VSEARCH comparison of the QIIME 2 Enterobacteriaceae ASVs with the official ZymoBIOMICS reference sequences.
   - `Zymo_D6306_16S_theoretical.tsv`: expected 16S rRNA gene copy composition.
 
+## Optional set F
+
+The plan made the ATCC mock-community libraries of BioProject PRJEB74474 (Lausanne) an optional
+set F, to be included only if, by 25 November 2026, its authors confirmed the exact product and
+lot, its expected composition and the library protocol, and its reads were compatible with the
+frozen parameters. The authors were contacted on 11 November 2026, with a reminder on
+19 November 2026. Because this condition was not met by the deadline, set F was not analysed.
+Apart from the first 1,000 read pairs of one library inspected before the plan was frozen
+(plan, Section 2), no data from set F were examined.
+
 ## Deviations from the plan
 
 1. **Post hoc reanalyses.** After the pre-specified evaluation, the primer-trimming step was corrected. Reanalysis A used v1.1 with only that step replaced; reanalysis B used v1.2.3, as declared in Amendment 1. Both are reported separately from the pre-specified results.
