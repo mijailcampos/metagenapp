@@ -10,9 +10,7 @@ to run quickly and with modest memory on standard hardware.
 Developed by José Mijail Campos Compeán (Universidad Autónoma Metropolitana, Mexico).
 A web interface built on this pipeline is available at **[demo.bioagens.com](https://demo.bioagens.com)**.
 
----
-
-## Benchmark: MetagenApp vs mothur vs QIIME 2 (v2, ECCB 2026)
+**Start here:** try the [web demo](https://demo.bioagens.com) (no installation), or install and run it on the included example data ([Installation](#installation), [Quick start](#quick-start)). The [benchmark against mothur and QIIME 2](#benchmark-metagenapp-vs-mothur-vs-qiime-2-v2-eccb-2026) follows.
 
 > **Manuscript (v1.1).** The results reported in the manuscript use MetagenApp
 > [v1.1](https://doi.org/10.5281/zenodo.23325861). Release [v1.1.1](https://doi.org/10.5281/zenodo.23965283) runs the same pipeline code
@@ -20,62 +18,14 @@ A web interface built on this pipeline is available at **[demo.bioagens.com](htt
 > dependencies; `wang` is now the default classifier for `--mode ref` with 16S. Its statistics
 > and scripts are in
 > [`results_v1.1/`](results_v1.1/), and the outputs of the three pipelines are on Zenodo
-> ([10.5281/zenodo.23349702](https://doi.org/10.5281/zenodo.23349702)). The section below
+> ([10.5281/zenodo.23349702](https://doi.org/10.5281/zenodo.23349702)). The
+> [Benchmark](#benchmark-metagenapp-vs-mothur-vs-qiime-2-v2-eccb-2026) section
 > describes the earlier v2 benchmark shown on the ECCB 2026 poster; its numbers differ from
 > the manuscript. The scripts and source data of the manuscript figures are in
 > [`figures_manuscript/`](figures_manuscript/).
 
-Presented at **ECCB 2026** (Geneva, poster A-B.05):
-*"Impact of bioinformatic pipeline selection on microbial community inference:
-a comparative analysis across pipelines including MetagenApp"*
-— [poster PDF](docs/ECCB2026_poster.pdf).
-
-**Design.** 36 paired-end MiSeq 16S V3–V4 samples (pharyngeal and nasal;
-González-García et al. 2024), 1.52 M raw reads. All three pipelines used the
-same anchored 341F/805R primer trimming (cutadapt) and the same curated
-SILVA 138.2 NR99 reference. MetagenApp and mothur cluster at 97% similarity;
-QIIME 2 infers ASVs with DADA2. Each pipeline was run in isolation on the same
-hardware (16 threads). Alpha diversity was rarefied to 1,414 reads/sample.
-
-### Key results
-
-- **Biological signal dominates the pipeline effect.** In a combined
-  PERMANOVA (Bray–Curtis, phylum level, 9,999 permutations), sample identity
-  explains **88.9%** of the variance and pipeline choice **1.9%**
-  (both p < 0.001); dispersion does not differ between pipelines
-  (betadisper p = 0.90).
-- **High inter-pipeline concordance.** Mantel r = 0.94 for all three pairwise
-  comparisons (p < 0.001).
-- **Pipeline effects on alpha diversity are metric-dependent.** Richness and
-  Chao1 differ between all pipelines (Friedman + Holm-corrected Wilcoxon);
-  Shannon diversity does not differ between MetagenApp and QIIME 2
-  (adjusted p = 0.27).
-- **Lower computational cost.** MetagenApp ran ~9.7× faster than mothur with
-  ~5× less peak memory.
-
-![Bray–Curtis PCoA per pipeline](results_v2/figures/Figure_benchmark_beta_diversity.png)
-
-| | MetagenApp | mothur | QIIME 2 |
-|---|---|---|---|
-| Feature inference | VSEARCH, 97% OTUs | OptiClust, 97% OTUs | DADA2 ASVs |
-| Final features | 12,599 OTUs | 7,552 OTUs | 1,332 ASVs |
-| Reads retained (final table / raw) | 69.9% | 68.2% | 66.5% |
-| Wall-clock time | **14 min 55 s** | 2 h 24 min | 20 min 43 s |
-| Peak memory | **6.8 GB** | 33.8 GB | 14.1 GB |
-| Median observed richness (rarefied) | 122 | 83 | 104 |
-| Median Shannon (rarefied) | 3.09 | 2.87 | 3.41 |
-
-Phylum-level composition is broadly conserved across pipelines, and
-unclassified reads stay below 0.5% for all three.
-
-**Limitations.** Richness estimates are the most pipeline-sensitive metric,
-with MetagenApp producing more features than mothur or QIIME 2. The next step
-is to evaluate ASV-style inference in MetagenApp to test whether richness
-inflation can be reduced while keeping its efficiency.
-
-Summary statistics and PCoA coordinates are in [`results_v2/tables/`](results_v2/tables/).
-
 ---
+
 ## Features
 
 - `wang` classifier (recommended for 16S) — Wang et al. (2007) naive Bayes, 8-mers, 100 bootstraps, SILVA 138.2 NR99
@@ -158,6 +108,59 @@ sample, in parallel, since v1.2 (`--chimera-mode per-sample`, default). Use
 
 ---
 
+## Benchmark: MetagenApp vs mothur vs QIIME 2 (v2, ECCB 2026)
+
+Presented at **ECCB 2026** (Geneva, poster A-B.05):
+*"Impact of bioinformatic pipeline selection on microbial community inference:
+a comparative analysis across pipelines including MetagenApp"*
+— [poster PDF](docs/ECCB2026_poster.pdf).
+
+**Design.** 36 paired-end MiSeq 16S V3–V4 samples (pharyngeal and nasal;
+González-García et al. 2024), 1.52 M raw reads. All three pipelines used the
+same anchored 341F/805R primer trimming (cutadapt) and the same curated
+SILVA 138.2 NR99 reference. MetagenApp and mothur cluster at 97% similarity;
+QIIME 2 infers ASVs with DADA2. Each pipeline was run in isolation on the same
+hardware (16 threads). Alpha diversity was rarefied to 1,414 reads/sample.
+
+### Key results
+
+- **Biological signal dominates the pipeline effect.** In a combined
+  PERMANOVA (Bray–Curtis, phylum level, 9,999 permutations), sample identity
+  explains **88.9%** of the variance and pipeline choice **1.9%**
+  (both p < 0.001); dispersion does not differ between pipelines
+  (betadisper p = 0.90).
+- **High inter-pipeline concordance.** Mantel r = 0.94 for all three pairwise
+  comparisons (p < 0.001).
+- **Pipeline effects on alpha diversity are metric-dependent.** Richness and
+  Chao1 differ between all pipelines (Friedman + Holm-corrected Wilcoxon);
+  Shannon diversity does not differ between MetagenApp and QIIME 2
+  (adjusted p = 0.27).
+- **Lower computational cost.** MetagenApp ran ~9.7× faster than mothur with
+  ~5× less peak memory.
+
+![Bray–Curtis PCoA per pipeline](results_v2/figures/Figure_benchmark_beta_diversity.png)
+
+| | MetagenApp | mothur | QIIME 2 |
+|---|---|---|---|
+| Feature inference | VSEARCH, 97% OTUs | OptiClust, 97% OTUs | DADA2 ASVs |
+| Final features | 12,599 OTUs | 7,552 OTUs | 1,332 ASVs |
+| Reads retained (final table / raw) | 69.9% | 68.2% | 66.5% |
+| Wall-clock time | **14 min 55 s** | 2 h 24 min | 20 min 43 s |
+| Peak memory | **6.8 GB** | 33.8 GB | 14.1 GB |
+| Median observed richness (rarefied) | 122 | 83 | 104 |
+| Median Shannon (rarefied) | 3.09 | 2.87 | 3.41 |
+
+Phylum-level composition is broadly conserved across pipelines, and
+unclassified reads stay below 0.5% for all three.
+
+**Limitations.** Richness estimates are the most pipeline-sensitive metric,
+with MetagenApp producing more features than mothur or QIIME 2. The next step
+is to evaluate ASV-style inference in MetagenApp to test whether richness
+inflation can be reduced while keeping its efficiency.
+
+Summary statistics and PCoA coordinates are in [`results_v2/tables/`](results_v2/tables/).
+
+---
 ## Pipeline overview
 
 26 sequential steps, from paired FASTQ to OTU table with taxonomy:
@@ -317,7 +320,7 @@ where all three pipelines share the same primer trimming and reference.
 
 ---
 
-## Changes in v1.2
+## Changes in v1.2.x
 
 - De novo chimera removal per sample, in parallel (`--chimera-mode per-sample`,
   now the default): one single-threaded `vsearch --uchime_denovo` per sample, as
@@ -330,15 +333,27 @@ where all three pipelines share the same primer trimming and reference.
 - `--chimera-mode pooled` keeps the v1.1 behaviour. The manuscript results
   were produced with tag `v1.1` (see below).
 
+### v1.2.1 – v1.2.3
+
+- **v1.2.1:** clean install fixed (`psutil` and `python-edlib` added); `wang` is the
+  default classifier for `--mode ref` with 16S.
+- **v1.2.2:** the Genus column of `asv_resumen.tsv` no longer carries a family (or
+  higher rank) when the classifier stops above genus; SILVA *Incertae_Sedis* genera
+  are reported as "<higher rank> (incertae sedis)". `final_asv.taxonomy` is unchanged.
+- **v1.2.3:** primer trimming is no longer anchored, so libraries with spacers or
+  staggered (phased) primers are trimmed instead of discarded.
+
+None of these releases changes the manuscript results (v1.1 / v1.1.1).
+
 ---
 
 ## Citation
 
 If you use MetagenApp, please cite the software release you used. The current
-version is v1.2:
+version is v1.2.3:
 
-> Campos Compeán, J.M. (2026). *MetagenApp v1.2* (v1.2). Zenodo.
-> https://doi.org/10.5281/zenodo.23680976
+> Campos Compeán, J.M. (2026). *MetagenApp v1.2.3* (v1.2.3). Zenodo.
+> https://doi.org/10.5281/zenodo.24170815
 
 The version used in the ECCB 2026 manuscript is v1.1:
 
@@ -365,7 +380,7 @@ Poster:
 > microbial community inference: a comparative analysis across pipelines
 > including MetagenApp. Poster A-B.05, ECCB 2026, Geneva.
 
-A full manuscript is in preparation.
+A manuscript describing the v1.1 benchmark is under peer review.
 
 ---
 
