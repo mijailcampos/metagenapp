@@ -148,6 +148,23 @@ def main(
         ),
     ),
 
+    merge_maxdiffs: int = typer.Option(
+        20,
+        "--merge-maxdiffs",
+        min=0,
+        help=(
+            "Maximum mismatches allowed in the R1/R2 overlap when merging pairs "
+            "[dim](default: 20; v1.2.3 and earlier used 5)[/dim]"
+        ),
+    ),
+
+    merge_minovlen: int = typer.Option(
+        20,
+        "--merge-minovlen",
+        min=5,
+        help="Minimum R1/R2 overlap length when merging pairs [dim](default: 20)[/dim]",
+    ),
+
     extract_centroids: str = typer.Option(
         "full",
         "--extract-centroids",
@@ -343,7 +360,9 @@ def main(
         run_qa_contigs(
             input_dir=input,
             outdir=outdir,
-            threads=threads
+            threads=threads,
+            merge_maxdiffs=merge_maxdiffs,
+            merge_minovlen=merge_minovlen,
         )
 
         typer.echo("🛑 QA mode finished. Pipeline stopped before filtering.")
@@ -372,6 +391,8 @@ def main(
         primer_f=primer_f,
         primer_r=primer_r,
         chimera_mode=chimera_mode,
+        merge_maxdiffs=merge_maxdiffs,
+        merge_minovlen=merge_minovlen,
     )
 
 

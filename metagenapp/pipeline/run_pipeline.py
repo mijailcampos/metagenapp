@@ -17,7 +17,11 @@ from metagenapp.metagen_config import (
 # Pipeline core
 # ===============================
 from metagenapp.pipeline.generate_files import generate_input_files
-from metagenapp.pipeline.assemble_contigs import assemble_contigs
+from metagenapp.pipeline.assemble_contigs import (
+    DEFAULT_MERGE_MAXDIFFS,
+    DEFAULT_MERGE_MINOVLEN,
+    assemble_contigs,
+)
 from metagenapp.pipeline.filter_contigs import filter_contigs
 from metagenapp.pipeline.trim_primers import trim_primers_cutadapt
 from metagenapp.pipeline.unique_contigs import generate_unique_contigs
@@ -71,6 +75,8 @@ def run_pipeline(
     primer_f=None,
     primer_r=None,
     chimera_mode="per-sample",
+    merge_maxdiffs=DEFAULT_MERGE_MAXDIFFS,
+    merge_minovlen=DEFAULT_MERGE_MINOVLEN,
 ):
 
 
@@ -217,6 +223,8 @@ def run_pipeline(
             input_dir=input_dir,
             output_fasta=assembled_fasta,
             output_count=assembled_count,
+            merge_maxdiffs=merge_maxdiffs,
+            merge_minovlen=merge_minovlen,
         )
         if error:
             end_step(success=False)

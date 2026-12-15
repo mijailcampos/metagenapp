@@ -5,7 +5,11 @@ from rich.table import Table
 from rich import box
 from rich.text import Text
 
-from metagenapp.pipeline.assemble_contigs import assemble_contigs
+from metagenapp.pipeline.assemble_contigs import (
+    DEFAULT_MERGE_MAXDIFFS,
+    DEFAULT_MERGE_MINOVLEN,
+    assemble_contigs,
+)
 from metagenapp.pipeline.summarize_contigs import summarize_contigs
 
 console = Console()
@@ -188,6 +192,8 @@ def run_qa_contigs(
     input_dir: Path,
     outdir: Path,
     threads: int = 1,
+    merge_maxdiffs: int = DEFAULT_MERGE_MAXDIFFS,
+    merge_minovlen: int = DEFAULT_MERGE_MINOVLEN,
 ):
     """
     QA mode: assemble contigs only and stop.
@@ -236,6 +242,8 @@ def run_qa_contigs(
         output_fasta=output_fasta,
         output_count=output_count,
         threads=threads,
+        merge_maxdiffs=merge_maxdiffs,
+        merge_minovlen=merge_minovlen,
     )
 
     if error:
