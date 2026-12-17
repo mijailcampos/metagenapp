@@ -33,6 +33,7 @@ A web interface built on this pipeline is available at **[demo.bioagens.com](htt
 - Custom classifier (`naive-v2`) — Wang-style bootstrap k-mer confidence scoring
 - SILVA 138.2 NR99 reference files on Zenodo ([10.5281/zenodo.23326733](https://doi.org/10.5281/zenodo.23326733)); legacy SILVA 138 model also available
 - Alignment fallback — EDLib pairwise alignment for borderline sequences (94% threshold, Yarza et al. 2014)
+- Paired-read merging with configurable limits (`--merge-maxdiffs`, default 20; `--merge-minovlen`, default 20); the VSEARCH report of each sample is kept in `merge_pairs_vsearch.log`, and a warning is printed when a sample merges fewer than 70% of its pairs
 - Optional primer trimming (`--primer-f` / `--primer-r`, cutadapt). Since v1.2.3 the primers are searched anywhere in the contig (not anchored), so libraries with spacers or staggered (phased) primers are trimmed correctly; a warning is printed when fewer than 50% of the contigs contain both primers
 - Accepts `.fastq`/`.fq` input, plain or gzipped
 - 26-step pipeline — merge → filter → cluster → classify → OTU table
@@ -333,7 +334,7 @@ where all three pipelines share the same primer trimming and reference.
 - `--chimera-mode pooled` keeps the v1.1 behaviour. The manuscript results
   were produced with tag `v1.1` (see below).
 
-### v1.2.1 – v1.2.3
+### v1.2.1 – v1.2.4
 
 - **v1.2.1:** clean install fixed (`psutil` and `python-edlib` added); `wang` is the
   default classifier for `--mode ref` with 16S.
@@ -342,6 +343,14 @@ where all three pipelines share the same primer trimming and reference.
   are reported as "<higher rank> (incertae sedis)". `final_asv.taxonomy` is unchanged.
 - **v1.2.3:** primer trimming is no longer anchored, so libraries with spacers or
   staggered (phased) primers are trimmed instead of discarded.
+- **v1.2.4:** up to 20 mismatches are allowed in the R1/R2 overlap when merging pairs
+  (`--merge-maxdiffs`, previously fixed at 5). The old limit discarded 35–63% of the
+  pairs in six V1–V3 2×300 libraries of the ATCC MSA-1002 mock, mostly because of
+  sequencing errors in R2. On four Zymo mock libraries (V1–V3) not used to choose the
+  value, merged pairs rose from 67% to 88% and accuracy was practically unchanged
+  (genus-level Bray-Curtis to the expected composition: mean change −0.004, worst
+  +0.006). The cost is more unique sequences to process: that run took 34 min instead
+  of 19 min. `--merge-maxdiffs 5` restores the previous behaviour.
 
 None of these releases changes the manuscript results (v1.1 / v1.1.1).
 
