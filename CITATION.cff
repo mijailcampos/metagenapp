@@ -9,8 +9,11 @@ repository-code: https://github.com/mijailcampos/metagenapp
 license: MIT
 version: "1.2.4"
 date-released: 2026-12-17
-doi: 10.5281/zenodo.23325860
+doi: 10.5281/zenodo.25351119
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25351119
+    description: MetagenApp v1.2.4 (paired-read merging allows up to 20 mismatches)
   - type: doi
     value: 10.5281/zenodo.24170815
     description: MetagenApp v1.2.3 (primer trimming no longer anchored)
